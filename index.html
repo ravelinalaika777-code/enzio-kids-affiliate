@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enzio Kids — Affiliate Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+</head>
+<body>
+  <!-- Lock Screen -->
+  <div class="lock-screen" id="lockScreen" aria-modal="true" role="dialog">
+    <div class="lock-card">
+      <div class="brand-mark lock-mark" aria-hidden="true">E</div>
+      <h1>Enzio Kids</h1>
+      <p class="subtitle">Masukkan PIN untuk membuka Affiliate Hub</p>
+      <form id="lockForm" onsubmit="handleUnlock(event)">
+        <input type="password" id="lockInput" class="lock-input" placeholder="Masukkan PIN" autocomplete="current-password" autofocus />
+        <label class="lock-remember">
+          <input type="checkbox" id="lockRemember" checked />
+          <span>Ingat saya di perangkat ini</span>
+        </label>
+        <p class="lock-error" id="lockError"></p>
+        <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+      <p class="hint lock-hint">PIN awal: <code>123456</code> (bisa diubah di menu Pengaturan)</p>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">E</div>
+        <div>
+          <div class="brand-name" id="sidebarStoreName">Enzio Kids</div>
+          <div class="brand-sub">Affiliate Hub</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Ringkasan</span>
+        </button>
+        <button class="nav-item" data-view="affiliates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Affiliate</span>
+          <span class="nav-count" id="navAffCount">0</span>
+        </button>
+        <button class="nav-item" data-view="rekap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Rekap &amp; Komisi</span>
+        </button>
+        <button class="nav-item" data-view="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat &amp; Grup WA</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-pill" id="syncStatus" title="Status penyimpanan database">
+          <i class="sync-dot" id="syncDot"></i>
+          <span id="syncText">Tersimpan lokal</span>
+        </div>
+        <a id="linkSheet" href="#" target="_blank" rel="noopener" class="ext-link">
+          <span>Google Sheets</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+        <a id="linkDrive" href="#" target="_blank" rel="noopener" class="ext-link">
+          <span>Folder Google Drive</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+        <button class="ext-link lock-btn" onclick="lockApp()" type="button">
+          <span>Kunci Dashboard</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <header class="page-header">
+          <div>
+            <h1>Ringkasan</h1>
+            <p class="subtitle">Performa affiliate Shopee periode Okt – Des 2026 <span class="muted">(Desember s.d. 18 Des)</span></p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="downloadPdfReport()">Unduh PDF</button>
+            <button class="btn btn-primary" onclick="openAddAffiliateModal()">+ Tambah Affiliate</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Tren GMV Bulanan</h2>
+              <span class="caption">Total penjualan affiliate</span>
+            </div>
+            <div class="chart-bars" id="monthlyChart"></div>
+            <div class="chart-legend">
+              <span><i class="dot dot-accent"></i> Kreator Asli</span>
+              <span><i class="dot dot-muted"></i> Partner / Network</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Perlu Diperhatikan</h2>
+              <span class="caption">Aksi prioritas hari ini</span>
+            </div>
+            <div class="alert-list" id="priorityAlerts"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Top Kreator Q4</h2>
+            <button class="link-btn" onclick="switchView('affiliates')">Lihat semua &rarr;</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Kreator</th>
+                  <th>Tier</th>
+                  <th>Konsistensi</th>
+                  <th class="num">Terjual</th>
+                  <th class="num">Total GMV</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="topCreatorsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AFFILIATES -->
+      <section class="view" id="view-affiliates">
+        <header class="page-header">
+          <div>
+            <h1>Database Affiliate</h1>
+            <p class="subtitle">Klik baris mana saja untuk menambah no. WA, link video, followers, atau catatan.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="downloadPdfReport()">Unduh PDF</button>
+            <button class="btn btn-primary" onclick="openAddAffiliateModal()">+ Tambah Affiliate</button>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="affSearch" placeholder="Cari nama, username, atau niche..." />
+          </div>
+          <div class="pill-group" id="affFilters">
+            <button class="pill active" data-filter="creators">Kreator Asli</button>
+            <button class="pill" data-filter="vip">VIP (S/A/B)</button>
+            <button class="pill" data-filter="hattrick">Hattrick 3 Bln</button>
+            <button class="pill" data-filter="indirect">Cek / Indirect</button>
+            <button class="pill" data-filter="network">Network</button>
+            <button class="pill" data-filter="all">Semua</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table table-clickable">
+              <thead>
+                <tr>
+                  <th>Kreator</th>
+                  <th>Tier</th>
+                  <th>Grup</th>
+                  <th>Niche</th>
+                  <th class="num">GMV Total</th>
+                  <th class="num">Video</th>
+                  <th>Kontak</th>
+                </tr>
+              </thead>
+              <tbody id="affTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: REKAP & KOMISI -->
+      <section class="view" id="view-rekap">
+        <header class="page-header">
+          <div>
+            <h1>Rekap &amp; Komisi</h1>
+            <p class="subtitle">Laporan penjualan exact dari Shopee AMS dan catatan pengiriman sample.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" onclick="downloadPdfReport()">Unduh PDF</button>
+            <button class="btn btn-secondary" onclick="openAddSampleModal()">+ Catat Sample</button>
+            <button class="btn btn-primary" onclick="openAddLogModal()">+ Input Penjualan</button>
+          </div>
+        </header>
+
+        <div class="sub-tabs" id="rekapTabs">
+          <button class="sub-tab active" data-tab="bulanan">Rekap Bulanan</button>
+          <button class="sub-tab" data-tab="log">Rincian Log Komisi</button>
+          <button class="sub-tab" data-tab="sample">Tracking Sample</button>
+        </div>
+
+        <div class="rekap-pane active" id="rekap-bulanan">
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Bulan</th>
+                    <th class="num">Baris</th>
+                    <th class="num">Terjual</th>
+                    <th class="num">Pesanan</th>
+                    <th class="num">Total GMV</th>
+                    <th class="num">Komisi</th>
+                    <th class="num">ROAS</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlySummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Rekap Per Affiliate (Q4)</h2>
+              <span class="caption">Diurutkan dari GMV tertinggi</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Affiliate</th>
+                    <th>Tier</th>
+                    <th class="num">Bln Aktif</th>
+                    <th class="num">Terjual</th>
+                    <th class="num">Total GMV</th>
+                    <th class="num">Total Komisi</th>
+                    <th class="num">ROAS</th>
+                  </tr>
+                </thead>
+                <tbody id="perAffSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="rekap-pane" id="rekap-log">
+          <div class="toolbar">
+            <div class="pill-group" id="logMonthFilters">
+              <button class="pill active" data-month="all">Semua Bulan</button>
+              <button class="pill" data-month="10 - Okt">Oktober</button>
+              <button class="pill" data-month="11 - Nov">November</button>
+              <button class="pill" data-month="12 - Des">Desember</button>
+            </div>
+            <span class="caption" id="logCountLabel"></span>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Bulan</th>
+                    <th>Username</th>
+                    <th>Tier</th>
+                    <th class="num">Terjual</th>
+                    <th class="num">Klik</th>
+                    <th class="num">GMV</th>
+                    <th class="num">Komisi</th>
+                    <th class="num">%</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="logTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="rekap-pane" id="rekap-sample">
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Affiliate</th>
+                    <th>Produk Sample</th>
+                    <th class="num">HPP + Ongkir</th>
+                    <th>Tgl Kirim</th>
+                    <th>Resi</th>
+                    <th>Status Konten</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="sampleTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CHAT & GRUP WA -->
+      <section class="view" id="view-chat">
+        <header class="page-header">
+          <div>
+            <h1>Chat &amp; Grup WA</h1>
+            <p class="subtitle">Kirim pesan personal atau kelola pembagian grup broadcast WhatsApp.</p>
+          </div>
+        </header>
+
+        <div class="sub-tabs" id="chatTabs">
+          <button class="sub-tab active" data-tab="personal">Chat 1-on-1</button>
+          <button class="sub-tab" data-tab="groups">Grup WA &amp; Broadcast</button>
+        </div>
+
+        <div class="chat-pane active" id="chat-personal">
+          <div class="two-col">
+            <div class="card form-card">
+              <div class="field">
+                <label for="chatAffSelect">Pilih Affiliate</label>
+                <select id="chatAffSelect"></select>
+              </div>
+              <div class="field">
+                <label for="chatTplSelect">Template Pesan</label>
+                <select id="chatTplSelect"></select>
+              </div>
+              <div class="field-row-wide">
+                <div class="field">
+                  <label for="chatProduct">Nama Produk</label>
+                  <input type="text" id="chatProduct" value="Setelan Anak BROWNIES SET" />
+                </div>
+                <div class="field">
+                  <label for="chatCommission">Komisi Ditawarkan</label>
+                  <input type="text" id="chatCommission" value="12%" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="chatGroupLink">Link Grup (jika undang grup)</label>
+                <select id="chatGroupLink">
+                  <option value="vip">Grup VIP</option>
+                  <option value="umum">Grup Umum</option>
+                  <option value="live">Grup Shopee Live</option>
+                </select>
+              </div>
+              <div class="helper-box" id="chatAffInfo"></div>
+            </div>
+
+            <div class="card form-card">
+              <div class="card-head">
+                <h2>Pratinjau Pesan</h2>
+                <span class="caption">Bebas diedit sebelum kirim</span>
+              </div>
+              <textarea id="chatPreview" rows="11"></textarea>
+              <div class="btn-row">
+                <button class="btn btn-secondary" onclick="copyChatMessage()">Salin Pesan</button>
+                <button class="btn btn-primary" id="btnOpenWa" onclick="openWaDirect()">Buka WhatsApp &rarr;</button>
+              </div>
+              <p class="hint" id="chatWaHint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-pane" id="chat-groups">
+          <div class="group-grid" id="groupCards"></div>
+
+          <div class="card form-card">
+            <div class="card-head">
+              <h2>Kirim Broadcast ke Grup WA</h2>
+              <span class="caption" id="gatewayStatusBadge">Mode Manual (Gratis &amp; Aman)</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="bcTargetGroup">Tujuan Grup</label>
+                <select id="bcTargetGroup">
+                  <option value="vip">Grup VIP Affiliate</option>
+                  <option value="umum">Grup Komunitas Umum</option>
+                  <option value="live">Grup Khusus Shopee Live</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Link Folder Aset Cepat</label>
+                <button class="btn btn-secondary btn-full" type="button" onclick="insertAssetLink()">+ Sisipkan Link Folder Aset</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bcMessage">Isi Pesan Broadcast</label>
+              <textarea id="bcMessage" rows="5" placeholder="Contoh: Halo Kak! Stok BROWNIES SET baru restock semua ukuran, komisi aktif hingga 12%..."></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" onclick="copyAndOpenGroup()">Salin &amp; Buka Grup WA</button>
+              <button class="btn btn-primary" onclick="sendBroadcastAuto()">Kirim Otomatis via Gateway</button>
+            </div>
+            <p class="hint">Belum menghubungkan gateway WA? Baca panduan mudah di menu <button class="link-btn" onclick="switchView('settings')">Pengaturan &rarr; Tutorial Grup WA</button>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS & WA TUTORIAL -->
+      <section class="view" id="view-settings">
+        <header class="page-header">
+          <div>
+            <h1>Pengaturan &amp; Tutorial WA</h1>
+            <p class="subtitle">Atur profil toko, koneksi grup WhatsApp, dan backup data.</p>
+          </div>
+        </header>
+
+        <div class="two-col">
+          <div class="card form-card">
+            <h2>Profil Toko &amp; Link</h2>
+            <div class="field">
+              <label for="setStoreName">Nama Toko</label>
+              <input type="text" id="setStoreName" />
+            </div>
+            <div class="field">
+              <label for="setAdminName">Nama Admin / PIC (muncul di chat)</label>
+              <input type="text" id="setAdminName" />
+            </div>
+            <div class="field">
+              <label for="setStoreUrl">Link Toko Shopee</label>
+              <input type="url" id="setStoreUrl" />
+            </div>
+            <div class="field">
+              <label for="setDriveAset">Link Folder Aset Google Drive (Viewer)</label>
+              <input type="url" id="setDriveAset" />
+            </div>
+            <div class="field">
+              <label for="setSheetUrl">Link Google Sheets</label>
+              <input type="url" id="setSheetUrl" />
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">Simpan Pengaturan</button>
+          </div>
+
+          <div class="card form-card">
+            <h2>Backup &amp; Restore Data</h2>
+            <p class="body-muted">Semua perubahan yang Anda input (no. WA, link video, data baru) tersimpan otomatis di browser ini. Unduh file backup JSON jika ingin memindahkan data ke HP/laptop lain.</p>
+            <div class="btn-stack">
+              <button class="btn btn-secondary" onclick="exportBackup()">Unduh Backup (.json)</button>
+              <label class="btn btn-secondary file-btn">
+                Pulihkan dari Backup (.json)
+                <input type="file" accept="application/json" onchange="importBackup(event)" hidden />
+              </label>
+              <button class="btn btn-danger-ghost" onclick="resetData()">Reset ke Data Awal Q4 2026</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-head">
+            <h2>Sinkronisasi Database GitHub (Otomatis)</h2>
+            <span class="caption" id="ghSyncBadge">Belum terhubung (hanya lokal)</span>
+          </div>
+          <p class="body-muted">Agar data yang Anda input (no. WA, video, sample, penjualan baru) <strong>tidak pernah hilang</strong> dan otomatis sinkron antara laptop &amp; HP, hubungkan ke file <code>database.json</code> di repository GitHub Anda. Setiap perubahan tercatat otomatis sebagai riwayat commit GitHub.</p>
+          <div class="three-col">
+            <div class="field">
+              <label for="ghOwner">Username GitHub</label>
+              <input type="text" id="ghOwner" placeholder="contoh: enziokids" />
+            </div>
+            <div class="field">
+              <label for="ghRepo">Nama Repository</label>
+              <input type="text" id="ghRepo" placeholder="enzio-kids-affiliate" />
+            </div>
+            <div class="field">
+              <label for="ghBranch">Branch</label>
+              <input type="text" id="ghBranch" placeholder="main" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ghToken">GitHub Personal Access Token (disimpan hanya di browser ini, tidak ikut diunggah)</label>
+            <input type="password" id="ghToken" placeholder="github_pat_..." />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveAndSyncGitHub()">Simpan &amp; Tes Sync</button>
+            <button class="btn btn-secondary" onclick="pullFromGitHub(true)">Tarik Terbaru dari GitHub</button>
+            <button class="btn btn-secondary" onclick="syncToGitHub(true)">Push Sekarang</button>
+          </div>
+          <details class="mini-guide">
+            <summary>Cara membuat Token GitHub (hanya 1 kali, 2 menit)</summary>
+            <ol>
+              <li>Buka GitHub &rarr; foto profil kanan atas &rarr; <strong>Settings</strong> &rarr; scroll paling bawah klik <strong>Developer settings</strong>.</li>
+              <li>Pilih <strong>Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token</strong>.</li>
+              <li>Beri nama misal <code>enzio-affiliate-web</code>, Expiration pilih <strong>1 year</strong> (atau Custom).</li>
+              <li>Di <strong>Repository access</strong>, pilih <strong>Only select repositories</strong> &rarr; pilih <strong>enzio-kids-affiliate</strong>.</li>
+              <li>Di <strong>Permissions &rarr; Repository permissions</strong>, cari <strong>Contents</strong> &rarr; ubah ke <strong>Read and write</strong>.</li>
+              <li>Klik <strong>Generate token</strong>, salin token (<code>github_pat_...</code>), lalu tempel di kolom di atas &amp; klik <strong>Simpan &amp; Tes Sync</strong>.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-head">
+            <h2>Keamanan &amp; PIN Dashboard</h2>
+            <span class="caption">Kunci tampilan agar tidak langsung terbuka</span>
+          </div>
+          <label class="lock-remember">
+            <input type="checkbox" id="setPinEnabled" />
+            <span>Aktifkan layar kunci PIN saat membuka website</span>
+          </label>
+          <div class="field-row">
+            <div class="field">
+              <label for="setPinNew">Ubah PIN / Password Baru (opsional)</label>
+              <input type="password" id="setPinNew" placeholder="Minimal 4 karakter" />
+            </div>
+            <div class="field">
+              <label for="setPinConfirm">Ulangi PIN Baru</label>
+              <input type="password" id="setPinConfirm" placeholder="Ketik ulang PIN baru" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="savePinSettings()">Simpan Pengaturan PIN</button>
+          </div>
+          <p class="hint">Catatan: PIN ini berfungsi sebagai kunci privasi ringan di layar (hash SHA-256). Jika lupa PIN, cukup ubah/reset <code>pinEnabled</code> di <code>database.json</code> atau hapus cache situs browser Anda.</p>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-head">
+            <h2>Link &amp; ID Grup WhatsApp</h2>
+            <span class="caption">Isi link grup WA agar tombol Buka Grup langsung jalan</span>
+          </div>
+          <div class="three-col">
+            <div class="field">
+              <label for="grpVipUrl">Link Invite Grup VIP</label>
+              <input type="url" id="grpVipUrl" placeholder="https://chat.whatsapp.com/..." />
+              <input type="text" id="grpVipId" placeholder="Group ID: 120363...@g.us (opsional)" class="mt-6" />
+            </div>
+            <div class="field">
+              <label for="grpUmumUrl">Link Invite Grup Umum</label>
+              <input type="url" id="grpUmumUrl" placeholder="https://chat.whatsapp.com/..." />
+              <input type="text" id="grpUmumId" placeholder="Group ID: 120363...@g.us (opsional)" class="mt-6" />
+            </div>
+            <div class="field">
+              <label for="grpLiveUrl">Link Invite Grup Shopee Live</label>
+              <input type="url" id="grpLiveUrl" placeholder="https://chat.whatsapp.com/..." />
+              <input type="text" id="grpLiveId" placeholder="Group ID: 120363...@g.us (opsional)" class="mt-6" />
+            </div>
+          </div>
+          <hr class="divider" />
+          <h3>Koneksi WA Gateway (Opsional — untuk Kirim Otomatis ke Grup)</h3>
+          <p class="body-muted">Token hanya disimpan di browser Anda sendiri (tidak diunggah ke GitHub publik).</p>
+          <div class="three-col">
+            <div class="field">
+              <label for="gwProvider">Layanan</label>
+              <select id="gwProvider">
+                <option value="fonnte">Fonnte (fonnte.com)</option>
+                <option value="wablas">Wablas / Webhook Custom</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gwEndpoint">URL Endpoint</label>
+              <input type="url" id="gwEndpoint" placeholder="https://api.fonnte.com/send" />
+            </div>
+            <div class="field">
+              <label for="gwToken">API Token</label>
+              <input type="password" id="gwToken" placeholder="Tempel token di sini" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">Simpan Koneksi Grup &amp; Gateway</button>
+        </div>
+
+        <div class="card tutorial-card">
+          <h2>Tutorial: Cara Menghubungkan Grup WA dengan Website</h2>
+          <p class="body-muted">Pilih cara yang paling nyaman untuk Anda. Tidak wajib langsung pakai cara otomatis.</p>
+
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <h3>Cara Gratis &amp; Paling Aman (Langsung Jalan)</h3>
+                <p>Cocok untuk pemula karena <strong>0% risiko nomor WA diblokir</strong> dan tidak perlu bayar langganan:</p>
+                <ol>
+                  <li>Buat 2 grup di WhatsApp Anda: <strong>Grup VIP Enzio Kids</strong> dan <strong>Grup Umum Enzio Kids</strong> (atur <em>Hanya Admin yang dapat mengirim pesan</em>).</li>
+                  <li>Di Info Grup WA, pilih <strong>Undang via tautan &rarr; Salin tautan</strong>.</li>
+                  <li>Tempel tautan tersebut ke kolom <strong>Link Invite Grup</strong> di atas lalu klik <strong>Simpan</strong>.</li>
+                  <li>Saat mau broadcast, buka menu <strong>Chat &amp; Grup WA &rarr; Grup WA &amp; Broadcast</strong>, ketik pesan, lalu klik <strong>Salin &amp; Buka Grup WA</strong>. Tinggal <em>Paste &amp; Kirim</em>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <h3>Cara Otomatis Masuk ke Grup (via Fonnte / Wablas)</h3>
+                <p>Jika ingin klik satu tombol di website dan pesan <strong>langsung terkirim masuk ke grup WA</strong>:</p>
+                <ol>
+                  <li>Daftar akun di layanan WA Gateway seperti <strong>fonnte.com</strong> (ada paket gratis terbatas / mulai ~Rp 25rb–50rb/bulan) atau <strong>wablas.com</strong>.</li>
+                  <li>Hubungkan nomor WhatsApp admin toko dengan cara <strong>Scan QR Code</strong> (seperti login WhatsApp Web). <em>Tips: gunakan nomor khusus admin, bukan nomor pribadi utama.</em></li>
+                  <li>Pastikan nomor admin tersebut sudah menjadi <strong>admin di dalam Grup WA</strong> target.</li>
+                  <li>Di dashboard Fonnte, buka menu <strong>Device &rarr; Token</strong> lalu salin token ke kolom <strong>API Token</strong> di atas.</li>
+                  <li>Buka menu <strong>Get Group List</strong> di dashboard Fonnte untuk melihat <strong>Group ID</strong> (formatnya seperti <code>120363198765432100@g.us</code>), lalu tempel ke kolom <strong>Group ID</strong> di atas dan klik <strong>Simpan</strong>.</li>
+                  <li>Kembali ke menu <strong>Chat &amp; Grup WA &rarr; Grup WA &amp; Broadcast</strong>, ketik pesan tes, lalu klik <strong>Kirim Otomatis via Gateway</strong>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <h3>Catatan Soal WhatsApp Business API Resmi (Meta)</h3>
+                <p>API resmi dari Meta saat ini fokus untuk <strong>chat 1-on-1 (broadcast template)</strong>, bukan untuk mengirim pesan otomatis ke grup WA biasa. Karena itu, untuk manajemen grup affiliate di Indonesia, hampir semua brand memilih <strong>Cara 1</strong> atau <strong>Cara 2</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" aria-label="Navigasi mobile">
+    <button class="mnav-item active" data-view="overview">Ringkasan</button>
+    <button class="mnav-item" data-view="affiliates">Affiliate</button>
+    <button class="mnav-item" data-view="rekap">Rekap</button>
+    <button class="mnav-item" data-view="chat">Chat WA</button>
+    <button class="mnav-item" data-view="settings">Atur</button>
+  </nav>
+
+  <!-- Slide-over Drawer: Affiliate Detail -->
+  <div class="overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="affDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title-row">
+          <h2 id="drName">-</h2>
+          <span id="drTierBadge"></span>
+        </div>
+        <div class="muted" id="drUsername">@-</div>
+      </div>
+      <button class="icon-btn" onclick="closeDrawer()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Generic Modal -->
+  <div class="overlay" id="modalOverlay" onclick="closeModal()"></div>
+  <div class="modal" id="appModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">Judul</h2>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
